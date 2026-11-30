@@ -16,35 +16,38 @@ type DashboardBooking = {
   client: { full_name: string | null } | Array<{ full_name: string | null }> | null
 }
 
+const dashboardPageSize = 500
+
+async function loadAllRows<T>(
+  loadPage: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>
+) {
+  const rows: T[] = []
+  for (let from = 0; ; from += dashboardPageSize) {
+    const { data, error } = await loadPage(from, from + dashboardPageSize - 1)
+    if (error) throw new Error(error.message)
+    const page = data || []
+    rows.push(...page)
+    if (page.length < dashboardPageSize) return rows
+  }
+}
+
 export default async function AdminDashboard() {
   await requireRole(['administrador'])
   const supabase = await createClient()
 
-  const [usersResult, providersResult, bookingsResult, paymentsResult, bookingItemsResult, categoriesResult] = await Promise.all([
-    supabase.from('profiles').select('role,active,created_at'),
-    supabase.from('service_providers').select('active,verified'),
-    supabase.from('bookings').select(`
-      id,code,event_name,event_date,status,total,created_at,client_id,
-      client:profiles!bookings_client_id_fkey(full_name)
-    `).order('created_at', { ascending: false }),
-    supabase.from('payments').select('amount,status,created_at'),
-    supabase.from('booking_items').select('booking_id,category_slug,line_total'),
-    supabase.from('service_categories').select('slug,name'),
+  const [users, providers, bookingsData, payments, bookingItems, categories] = await Promise.all([
+    loadAllRows((from, to) => supabase.from('profiles').select('id,role,active,created_at').order('id').range(from, to)),
+    loadAllRows((from, to) => supabase.from('service_providers').select('id,active,verified').order('id').range(from, to)),
+    loadAllRows((from, to) => supabase.from('bookings').select(`
+        id,code,event_name,event_date,status,total,created_at,client_id,
+        client:profiles!bookings_client_id_fkey(full_name)
+      `).order('created_at', { ascending: false }).order('id', { ascending: false }).range(from, to)),
+    loadAllRows((from, to) => supabase.from('payments').select('id,amount,status,created_at').order('id').range(from, to)),
+    loadAllRows((from, to) => supabase.from('booking_items').select('id,booking_id,category_slug,line_total').order('id').range(from, to)),
+    loadAllRows((from, to) => supabase.from('service_categories').select('id,slug,name').order('id').range(from, to)),
   ])
-
-  if (usersResult.error) throw new Error(usersResult.error.message)
-  if (providersResult.error) throw new Error(providersResult.error.message)
-  if (bookingsResult.error) throw new Error(bookingsResult.error.message)
-  if (paymentsResult.error) throw new Error(paymentsResult.error.message)
-  if (bookingItemsResult.error) throw new Error(bookingItemsResult.error.message)
-  if (categoriesResult.error) throw new Error(categoriesResult.error.message)
-
-  const users = usersResult.data || []
-  const providers = providersResult.data || []
-  const bookings = (bookingsResult.data || []) as unknown as DashboardBooking[]
-  const payments = paymentsResult.data || []
-  const bookingItems = bookingItemsResult.data || []
-  const categoriesBySlug = new Map((categoriesResult.data || []).map(category => [category.slug, category.name]))
+  const bookings = bookingsData as unknown as DashboardBooking[]
+  const categoriesBySlug = new Map(categories.map(category => [category.slug, category.name]))
 
   const activeUsers = users.filter(user => user.active).length
   const clients = users.filter(user => user.role === 'cliente').length

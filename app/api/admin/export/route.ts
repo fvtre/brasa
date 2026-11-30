@@ -11,33 +11,33 @@ export const maxDuration = 60
 
 const pageSize = 500
 const exportTables = [
-  { name: 'profiles', orderBy: ['id'] },
+  { name: 'profiles', orderBy: ['id'], excludedColumns: ['full_name', 'email', 'phone', 'avatar_url', 'comuna'] },
   { name: 'service_categories', orderBy: ['id'] },
   { name: 'service_providers', orderBy: ['id'] },
   { name: 'provider_category_gallery', orderBy: ['id'] },
   { name: 'provider_services', orderBy: ['id'] },
-  { name: 'provider_availability', orderBy: ['id'] },
-  { name: 'bookings', orderBy: ['id'] },
-  { name: 'booking_items', orderBy: ['id'] },
+  { name: 'provider_availability', orderBy: ['id'], excludedColumns: ['notes'] },
+  { name: 'bookings', orderBy: ['id'], excludedColumns: ['address', 'contact_name', 'contact_email', 'contact_phone', 'notes'] },
+  { name: 'booking_items', orderBy: ['id'], excludedColumns: ['provider_notes'] },
   { name: 'booking_terms_acceptances', orderBy: ['id'] },
   { name: 'booking_cancellations', orderBy: ['id'] },
   { name: 'booking_cancellation_refunds', orderBy: ['id'] },
   { name: 'payments', orderBy: ['id'], excludedColumns: ['token'] },
-  { name: 'provider_payout_accounts', orderBy: ['id'] },
-  { name: 'provider_payouts', orderBy: ['id'] },
-  { name: 'reviews', orderBy: ['id'] },
+  { name: 'provider_payouts', orderBy: ['id'], excludedColumns: ['transfer_reference', 'admin_notes'] },
+  { name: 'reviews', orderBy: ['id'], excludedColumns: ['comment'] },
   { name: 'favorites', orderBy: ['client_id', 'provider_id'] },
-  { name: 'conversations', orderBy: ['id'] },
-  { name: 'messages', orderBy: ['id'] },
-  { name: 'notifications', orderBy: ['id'] },
-  { name: 'ai_plans', orderBy: ['id'] },
   { name: 'catalog_providers', orderBy: ['id'] },
   { name: 'products', orderBy: ['id'] },
   { name: 'product_prices', orderBy: ['id'] },
-  { name: 'security_audit_events', orderBy: ['id'] },
+  { name: 'security_audit_events', orderBy: ['id'], excludedColumns: ['metadata'] },
 ] as const
 
-export async function GET() {
+export async function POST(request: Request) {
+  const origin = request.headers.get('origin')
+  if (origin && origin !== new URL(request.url).origin) {
+    return NextResponse.json({ error: 'Origen de solicitud no permitido.' }, { status: 403 })
+  }
+
   const session = await getCurrentProfile()
   if (!session) return NextResponse.json({ error: 'Debes iniciar sesión.' }, { status: 401 })
   if (!session.profile.active || session.profile.role !== 'administrador') {
@@ -59,12 +59,32 @@ export async function GET() {
   }
 
   try {
-    const chunks = await createExportArchive(adminClient)
-    const stream = new ReadableStream<Uint8Array>({
-      start(controller) {
-        for (const chunk of chunks) controller.enqueue(chunk)
-        controller.close()
+    const auditPayload = {
+      actor_id: session.user.id,
+      actor_role: session.profile.role,
+      action: 'admin.data_export',
+      entity_type: 'operational_dataset',
+      outcome: 'success',
+      metadata: {
+        format: 'zip_csv',
+        scope: 'minimized_operational_data',
+        tables: exportTables.map(table => table.name),
       },
+    }
+    const { error: auditError } = await userClient.from('security_audit_events').insert(auditPayload)
+    if (auditError) {
+      console.error('No se pudo registrar la exportación administrativa:', auditError.message)
+      return NextResponse.json({ error: 'No se pudo registrar la operación de forma segura.' }, { status: 500 })
+    }
+
+    const stream = createExportArchiveStream(adminClient, async error => {
+      console.error('Falló la exportación completa de datos:', error)
+      await userClient.from('security_audit_events').insert({
+        ...auditPayload,
+        action: 'admin.data_export_failed',
+        outcome: 'failure',
+        metadata: { format: 'zip_csv', reason: safeErrorReason(error) },
+      })
     })
 
     return new Response(stream, {
@@ -87,35 +107,39 @@ export async function GET() {
 const encoder = new TextEncoder()
 const formulaPrefix = /^[\s]*[=+\-@]/
 
-async function createExportArchive(adminClient: ReturnType<typeof createAdminClient>) {
-  return new Promise<Uint8Array[]>((resolve, reject) => {
-    const chunks: Uint8Array[] = []
-    let settled = false
-    const archive = new Zip((error, chunk, final) => {
-      if (error) {
-        if (!settled) {
-          settled = true
-          reject(error)
+function createExportArchiveStream(
+  adminClient: ReturnType<typeof createAdminClient>,
+  onFailure: (error: unknown) => Promise<void>
+) {
+  return new ReadableStream<Uint8Array>({
+    start(controller) {
+      let settled = false
+      const archive = new Zip((error, chunk, final) => {
+        if (error) {
+          if (!settled) {
+            settled = true
+            controller.error(error)
+          }
+          return
         }
-        return
-      }
-      if (chunk.length) chunks.push(chunk)
-      if (final && !settled) {
-        settled = true
-        resolve(chunks)
-      }
-    })
+        if (chunk.length) controller.enqueue(chunk)
+        if (final && !settled) {
+          settled = true
+          controller.close()
+        }
+      })
 
-    void (async () => {
+      void (async () => {
       const manifest = [
         'Exportación de datos de Brasa',
         `Generada: ${new Date().toISOString()}`,
         '',
-        'Se incluye un CSV por tabla de negocio de public, con todos sus registros paginados.',
-        'Se excluyen auth.* y las tablas push_subscriptions, push_delivery_events y push_event_deliveries.',
+        'Se incluye un CSV por tabla operativa autorizada, con sus registros paginados.',
+        'Se aplican minimización y exclusión de datos personales según la política de privacidad.',
+        'Se excluyen auth.*, mensajería, notificaciones, planes IA, suscripciones push y datos bancarios.',
         'Se excluye provider_categories porque no está creada en el script SQL del proyecto.',
         'Se omiten payments.token y las claves metadata.session_id y metadata.webpay_url.',
-        'provider_payout_accounts incluye datos bancarios y RUT completos.',
+        'Se omiten datos de contacto, direcciones, notas privadas y referencias de transferencias.',
         '',
         'Tablas incluidas:',
         ...exportTables.map(table => table.name),
@@ -167,14 +191,21 @@ async function createExportArchive(adminClient: ReturnType<typeof createAdminCli
         file.push(new Uint8Array(0), true)
       }
       archive.end()
-    })().catch(error => {
-      archive.terminate()
-      if (!settled) {
-        settled = true
-        reject(error)
-      }
-    })
+      })().catch(error => {
+        archive.terminate()
+        if (!settled) {
+          settled = true
+          controller.error(error)
+        }
+        void onFailure(error)
+      })
+    },
   })
+}
+
+function safeErrorReason(error: unknown) {
+  if (error instanceof ExportTableError) return `table:${error.tableName}`
+  return 'unexpected_export_error'
 }
 
 function encodeCsvRow(values: unknown[], includeBom = false) {

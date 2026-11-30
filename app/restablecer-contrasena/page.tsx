@@ -52,6 +52,8 @@ export default function ResetPasswordPage() {
     try {
       const { error: updateError } = await supabase.auth.updateUser({ password })
       if (updateError) throw updateError
+      const { error: signOutError } = await supabase.auth.signOut({ scope: 'local' })
+      if (signOutError) throw signOutError
       setUpdated(true)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo actualizar la contraseña.')
