@@ -63,6 +63,7 @@ export function WebpayPaymentButton({
   }, [paymentDueAt, router])
 
   const expired = remaining === 0
+  const requiresFullPayment = paymentStage === 'full'
 
   async function startPayment() {
     if (!accepted) return
@@ -127,7 +128,7 @@ export function WebpayPaymentButton({
               ? 'Pagar anticipo con Webpay'
               : paymentStage === 'balance'
                 ? 'Pagar saldo con Webpay'
-                : 'Pagar con Webpay'}
+                : 'Pagar total con Webpay'}
       </button>
       <p
         className={`mt-2 flex items-center justify-center gap-1.5 text-sm font-semibold ${
@@ -174,6 +175,15 @@ export function WebpayPaymentButton({
               </button>
             </div>
 
+            {requiresFullPayment && (
+              <div className="mt-5 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-amber-900 dark:text-amber-100">
+                <p className="font-bold">Reserva próxima: pago total obligatorio</p>
+                <p className="mt-1 text-sm leading-relaxed">
+                  El evento se realizará dentro de los próximos cinco días. Para confirmar el horario debes pagar ahora el 100% del servicio.
+                </p>
+              </div>
+            )}
+
             <div className="mt-5 rounded-2xl bg-muted/50 p-4">
               <div className="flex items-center justify-between gap-4">
                 <span className="text-muted-foreground">
@@ -181,7 +191,7 @@ export function WebpayPaymentButton({
                     ? 'Anticipo para reservar (30%)'
                     : paymentStage === 'balance'
                       ? 'Saldo para confirmar (70%)'
-                      : 'Pago de esta reserva'}
+                      : 'Pago total requerido (100%)'}
                 </span>
                 <strong className="text-xl">{formatCLP(amountDueNow)}</strong>
               </div>
@@ -190,13 +200,13 @@ export function WebpayPaymentButton({
                   ? `El anticipo bloquea el horario. El saldo de ${formatCLP(balanceAmount)} debe pagarse a más tardar cinco días antes del evento${balanceDueAt ? ` (${new Intl.DateTimeFormat('es-CL', { dateStyle: 'long', timeZone: 'America/Santiago' }).format(new Date(balanceDueAt))})` : ''}.`
                   : paymentStage === 'balance'
                     ? 'Este pago completa el saldo y confirma definitivamente la reserva.'
-                    : 'Como el evento es dentro de cinco días, corresponde pagar el total para confirmar la reserva.'}
+                    : `Se cobrará el total del servicio (${formatCLP(total)}) en una sola transacción para confirmar la reserva.`}
               </p>
             </div>
 
             <div className="mt-5">
               <h3 className="font-bold">Condiciones de devolución</h3>
-              {installmentPlan ? (
+              {installmentPlan && !requiresFullPayment ? (
                 <ul className="mt-2 space-y-2 text-sm text-muted-foreground">
                   <li>Durante el retracto legal aplicable: devolución completa.</li>
                   <li>Después del retracto, el anticipo garantiza la agenda y no se devuelve si el cliente cancela.</li>
@@ -246,7 +256,7 @@ export function WebpayPaymentButton({
                   ? 'Aceptar y pagar anticipo'
                   : paymentStage === 'balance'
                     ? 'Aceptar y pagar saldo'
-                    : 'Aceptar condiciones y pagar'}
+                    : 'Aceptar condiciones y pagar total'}
             </button>
           </section>
         </div>
