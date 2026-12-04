@@ -92,7 +92,7 @@ FASE 3/
 |---|---|
 | [FASE 1](./FASE%201/) | Entregables incorporados |
 | [FASE 2](./FASE%202/) | Entregables incorporados |
-| [FASE 3](./FASE%203/) | Avance incorporado; faltan entregables individuales de Felipe y Bernardita y completar la presentación final |
+| [FASE 3](./FASE%203/) | Diarios individuales de los tres integrantes y evidencias de proyecto incorporados; carpeta grupal pendiente de entregables oficiales |
 
 ## Ejecución local
 
