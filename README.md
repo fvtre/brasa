@@ -5,7 +5,7 @@
 [![Aplicación](https://img.shields.io/badge/Aplicación-brasa--eventos.vercel.app-F4510B?style=for-the-badge)](https://brasa-eventos.vercel.app)
 [![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=nextdotjs)](https://nextjs.org/)
 [![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
-[![Estado](https://img.shields.io/badge/Estado-En%20desarrollo-2563EB?style=for-the-badge)](#estado-del-proyecto)
+[![Estado](https://img.shields.io/badge/Estado-Piloto%20funcional-2563EB?style=for-the-badge)](#estado-del-proyecto)
 
 Brasa es una plataforma web y móvil que conecta clientes con prestadores de servicios para eventos en Chile. Centraliza la búsqueda, comparación, reserva, pago, coordinación y seguimiento de servicios, entregando trazabilidad para clientes, prestadores y administradores.
 
@@ -34,11 +34,12 @@ Brasa es una plataforma web y móvil que conecta clientes con prestadores de ser
 ## Flujo principal
 
 ```text
-Cliente planifica → Prestador acepta → Cliente paga anticipo (30%)
-        ↓                                      ↓
-  Agenda reservada ← Notificaciones → Saldo pendiente (70%)
-        ↓                                      ↓
- Evento realizado → Liquidación al prestador → Cierre auditable
+Cliente planifica → Prestador acepta → Condiciones y pago
+        ↓                                 ↓
+Evento a más de 5 días: anticipo 30% → saldo 70% a 5 días
+Evento dentro de 5 días: pago completo 100%
+        ↓
+Agenda reservada → avisos por app, push y correo → evento y liquidación
 ```
 
 ## Seguridad y privacidad
@@ -91,7 +92,7 @@ FASE 3/
 |---|---|
 | [FASE 1](./FASE%201/) | Entregables incorporados |
 | [FASE 2](./FASE%202/) | Entregables incorporados |
-| [FASE 3](./FASE%203/) | Estructura creada; documentos pendientes de completar |
+| [FASE 3](./FASE%203/) | Avance incorporado; faltan entregables individuales de Felipe y Bernardita y completar la presentación final |
 
 ## Ejecución local
 
@@ -112,7 +113,7 @@ npm audit --omit=dev --audit-level=high
 
 ## Estado del proyecto
 
-El sistema se encuentra en desarrollo avanzado. El flujo principal de autenticación, reserva, aceptación, pagos por etapas, mensajería, notificaciones y administración está implementado. La documentación de Fase 3 se completará con las plantillas e instrucciones oficiales de la evaluación.
+El sistema se encuentra en piloto funcional. El flujo principal de autenticación, reserva, aceptación, pagos por etapas, mensajería, notificaciones y administración está implementado. La estructura académica de Fases 1, 2 y 3 está disponible en la raíz para revisión y auditoría.
 
 ---
 

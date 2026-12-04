@@ -4,6 +4,8 @@ import { deliverEventNotification } from '@/lib/event-notifications'
 import { formatCLP } from '@/lib/format'
 import { createAdminClient } from '@/lib/supabase/admin'
 
+const ONE_DAY_MS = 24 * 60 * 60 * 1000
+
 export async function deliverBalanceReminders(now = new Date()) {
   const admin = createAdminClient()
   const { data: bookings, error } = await admin
@@ -12,7 +14,7 @@ export async function deliverBalanceReminders(now = new Date()) {
     .eq('payment_plan', 'deposit_balance')
     .eq('status', 'confirmada')
     .not('balance_due_at', 'is', null)
-    .lte('balance_due_at', new Date(now.getTime() + 48 * 60 * 60 * 1000).toISOString())
+    .lte('balance_due_at', new Date(now.getTime() + ONE_DAY_MS).toISOString())
   if (error) throw error
 
   let reminders = 0
@@ -24,11 +26,13 @@ export async function deliverBalanceReminders(now = new Date()) {
     if (paidAmount <= 0 || balance <= 0 || !booking.balance_due_at) continue
 
     const millisecondsLeft = new Date(booking.balance_due_at).getTime() - now.getTime()
-    const reminderKey = millisecondsLeft <= 0 ? 'vencido' : millisecondsLeft <= 24 * 60 * 60 * 1000 ? '24h' : '48h'
-    const title = reminderKey === 'vencido' ? 'Saldo de reserva vencido' : 'Recuerda pagar el saldo de tu reserva'
+    const reminderKey = millisecondsLeft <= 0 ? 'vencido' : '24h'
+    const title = reminderKey === 'vencido'
+      ? 'Saldo de reserva vencido'
+      : 'Últimas 24 horas para pagar el saldo'
     const body = reminderKey === 'vencido'
       ? `${booking.event_name}: venció el saldo de ${formatCLP(balance)}. La agenda será liberada según las condiciones aceptadas.`
-      : `${booking.event_name}: debes pagar ${formatCLP(balance)} antes del ${new Intl.DateTimeFormat('es-CL', { dateStyle: 'long', timeStyle: 'short', timeZone: 'America/Santiago' }).format(new Date(booking.balance_due_at))}.`
+      : `${booking.event_name}: falta pagar el 70% (${formatCLP(balance)}). El plazo vence el ${new Intl.DateTimeFormat('es-CL', { dateStyle: 'long', timeStyle: 'short', timeZone: 'America/Santiago' }).format(new Date(booking.balance_due_at))}.`
 
     await deliverEventNotification({
       recipientId: booking.client_id,

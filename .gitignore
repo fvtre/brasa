@@ -10,11 +10,14 @@ __v0_jsx-dev-runtime.ts
 android/brasa-twa/android.keystore
 android/brasa-twa/.apk-signing.local
 android/brasa-twa/.gradle/
+android/brasa-twa/.gradle-user-home/
+android/brasa-twa/.gradle-user/
 android/brasa-twa/app/build/
 android/brasa-twa/build/
 android/brasa-twa/*.apk
 android/brasa-twa/*.aab
 android/brasa-twa/*.idsig
+android/brasa-twa/local.properties
 
 # Environment variables
 .env*.local
@@ -27,3 +30,14 @@ node_modules
 env.local
 .vercel
 .env*
+
+# Local caches, generated artifacts and agent workspaces
+.codex-work/
+.pnpm-store/
+supabase/.temp/
+tsconfig.tsbuildinfo
+Microsoft/
+artifacts/
+entregables/
+tools/
+.agents/skills/archify/

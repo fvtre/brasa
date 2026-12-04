@@ -303,12 +303,12 @@ export default function ProviderServicesPage() {
           const categories = Array.from(
             new Set(
               (categoriesData || [])
-              .map((item) =>
-                String(
-                  item.category_slug || ''
-                ).trim()
-              )
-              .filter(Boolean)
+                .map((item) =>
+                  String(
+                    item.category_slug || ''
+                  ).trim()
+                )
+                .filter(Boolean)
             )
           )
 
@@ -552,150 +552,150 @@ export default function ProviderServicesPage() {
         )
 
       const serviceValues = {
-            provider_id:
-              provider.id,
+        provider_id:
+          provider.id,
 
-            category_slug:
-              f.categorySlug,
+        category_slug:
+          f.categorySlug,
 
-            name:
-              f.name.trim(),
+        name:
+          f.name.trim(),
 
-            description:
-              f.description.trim(),
+        description:
+          f.description.trim(),
 
-            price:
-              Number(
-                f.price
-              ),
+        price:
+          Number(
+            f.price
+          ),
 
-            unit:
-              f.unit,
+        unit:
+          f.unit,
 
-            pricing_mode:
-              'fixed',
+        pricing_mode:
+          'fixed',
 
-            min_guests:
-              Number(
-                f.minGuests
-              ),
+        min_guests:
+          Number(
+            f.minGuests
+          ),
 
-            max_guests:
+        max_guests:
+          f.maxGuests
+            ? Number(
               f.maxGuests
-                ? Number(
-                  f.maxGuests
-                )
-                : null,
+            )
+            : null,
 
-            duration_hours:
+        duration_hours:
+          f.durationHours
+            ? Number(
               f.durationHours
-                ? Number(
-                  f.durationHours
-                )
-                : null,
+            )
+            : null,
 
-            extra_hour_price:
-              Number(
-                f.extraHourPrice ||
-                0
-              ),
+        extra_hour_price:
+          Number(
+            f.extraHourPrice ||
+            0
+          ),
 
-            duration_by_guests:
-              f.durationByGuests,
+        duration_by_guests:
+          f.durationByGuests,
 
-            duration_guest_threshold:
-              f.durationByGuests
-                ? Number(f.durationGuestThreshold)
-                : null,
+        duration_guest_threshold:
+          f.durationByGuests
+            ? Number(f.durationGuestThreshold)
+            : null,
 
-            extra_duration_hours:
-              f.durationByGuests
-                ? Number(f.extraDurationHours)
-                : null,
+        extra_duration_hours:
+          f.durationByGuests
+            ? Number(f.extraDurationHours)
+            : null,
 
-            extra_duration_guest_block:
-              f.durationByGuests
-                ? Number(f.extraDurationGuestBlock)
-                : null,
+        extra_duration_guest_block:
+          f.durationByGuests
+            ? Number(f.extraDurationGuestBlock)
+            : null,
 
-            buffer_before_minutes:
-              Number(f.bufferBeforeMinutes || 0),
+        buffer_before_minutes:
+          Number(f.bufferBeforeMinutes || 0),
 
-            buffer_after_minutes:
-              Number(f.bufferAfterMinutes || 0),
+        buffer_after_minutes:
+          Number(f.bufferAfterMinutes || 0),
 
-            schedule_mode:
-              f.scheduleMode,
+        schedule_mode:
+          f.scheduleMode,
 
-            inventory_capacity:
-              f.scheduleMode === 'delivery_pickup' &&
-                f.unit === 'por unidad'
-                ? Number(f.inventoryCapacity)
-                : null,
+        inventory_capacity:
+          f.scheduleMode === 'delivery_pickup' &&
+            f.unit === 'por unidad'
+            ? Number(f.inventoryCapacity)
+            : null,
 
-            grill_available:
-              isGrillService
-                ? f.grillAvailable
-                : false,
+        grill_available:
+          isGrillService
+            ? f.grillAvailable
+            : false,
 
-            grill_price:
-              isGrillService &&
-                f.grillAvailable
-                ? Number(
-                  f.grillPrice ||
-                  0
-                )
-                : 0,
+        grill_price:
+          isGrillService &&
+            f.grillAvailable
+            ? Number(
+              f.grillPrice ||
+              0
+            )
+            : 0,
 
-            transport_available:
-              f.transportAvailable,
+        transport_available:
+          f.transportAvailable,
 
-            transport_price:
-              f.transportAvailable
-                ? Number(
-                  f.transportPrice ||
-                  0
-                )
-                : 0,
+        transport_price:
+          f.transportAvailable
+            ? Number(
+              f.transportPrice ||
+              0
+            )
+            : 0,
 
-            shopping_available:
-              isGrillService
-                ? f.shoppingAvailable
-                : false,
+        shopping_available:
+          isGrillService
+            ? f.shoppingAvailable
+            : false,
 
-            shopping_fee_type:
-              f.shoppingFeeType,
+        shopping_fee_type:
+          f.shoppingFeeType,
 
-            shopping_fee:
-              isGrillService &&
-                f.shoppingAvailable
-                ? Number(
-                  f.shoppingFee ||
-                  0
-                )
-                : 0,
+        shopping_fee:
+          isGrillService &&
+            f.shoppingAvailable
+            ? Number(
+              f.shoppingFee ||
+              0
+            )
+            : 0,
 
-            full_package_enabled:
-              isGrillService
-                ? f.fullPackageEnabled
-                : false,
+        full_package_enabled:
+          isGrillService
+            ? f.fullPackageEnabled
+            : false,
 
-            full_package_discount_type:
-              f.fullPackageDiscountType,
+        full_package_discount_type:
+          f.fullPackageDiscountType,
 
-            full_package_discount:
-              isGrillService &&
-                f.fullPackageEnabled
-                ? Number(
-                  f.fullPackageDiscount ||
-                  0
-                )
-                : 0,
+        full_package_discount:
+          isGrillService &&
+            f.fullPackageEnabled
+            ? Number(
+              f.fullPackageDiscount ||
+              0
+            )
+            : 0,
 
-            includes,
-            excludes,
+        includes,
+        excludes,
 
-          }
+      }
 
       const { error: saveError } = editingId
         ? await supabase
@@ -1300,7 +1300,7 @@ export default function ProviderServicesPage() {
                   </span>
                 </label>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-3 items-start">
                   <label className="grid gap-1.5 text-sm">
                     {f.scheduleMode === 'delivery_pickup'
                       ? 'Duración del arriendo / evento'
@@ -1315,9 +1315,7 @@ export default function ProviderServicesPage() {
                       onChange={(e) =>
                         setF({
                           ...f,
-                          durationHours: Number(
-                            e.target.value
-                          ),
+                          durationHours: Number(e.target.value),
                         })
                       }
                     />
@@ -1334,9 +1332,7 @@ export default function ProviderServicesPage() {
                       onChange={(e) =>
                         setF({
                           ...f,
-                          extraHourPrice: Number(
-                            e.target.value
-                          ),
+                          extraHourPrice: Number(e.target.value),
                         })
                       }
                     />
@@ -2145,14 +2141,14 @@ function ServiceCard({
 
             {service.category_slug === 'parrilleros' &&
               service.grill_available && (
-              <SmallBadge>
-                Parrilla{' '}
-                {formatCLP(
-                  service.grill_price ||
-                  0
-                )}
-              </SmallBadge>
-            )}
+                <SmallBadge>
+                  Parrilla{' '}
+                  {formatCLP(
+                    service.grill_price ||
+                    0
+                  )}
+                </SmallBadge>
+              )}
 
             {service.transport_available && (
               <SmallBadge>
@@ -2166,10 +2162,10 @@ function ServiceCard({
 
             {service.category_slug === 'parrilleros' &&
               service.shopping_available && (
-              <SmallBadge>
-                Gestión compras
-              </SmallBadge>
-            )}
+                <SmallBadge>
+                  Gestión compras
+                </SmallBadge>
+              )}
           </div>
 
           {service.unit
@@ -2235,25 +2231,25 @@ function ServiceCard({
 
           {service.category_slug === 'parrilleros' &&
             service.full_package_enabled && (
-            <div className="mt-4 rounded-xl border border-primary/20 bg-primary/5 p-3">
-              <div className="flex items-center gap-2 text-sm font-semibold text-primary">
-                <BadgePercent className="size-4" />
+              <div className="mt-4 rounded-xl border border-primary/20 bg-primary/5 p-3">
+                <div className="flex items-center gap-2 text-sm font-semibold text-primary">
+                  <BadgePercent className="size-4" />
 
-                Paquete Full Brasa
+                  Paquete Full Brasa
+                </div>
+
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Descuento:{' '}
+                  {service.full_package_discount_type ===
+                    'percentage'
+                    ? `${service.full_package_discount}%`
+                    : formatCLP(
+                      service.full_package_discount ||
+                      0
+                    )}
+                </p>
               </div>
-
-              <p className="mt-1 text-xs text-muted-foreground">
-                Descuento:{' '}
-                {service.full_package_discount_type ===
-                  'percentage'
-                  ? `${service.full_package_discount}%`
-                  : formatCLP(
-                    service.full_package_discount ||
-                    0
-                  )}
-              </p>
-            </div>
-          )}
+            )}
 
           {(service.includes?.length ||
             service.excludes?.length) && (
