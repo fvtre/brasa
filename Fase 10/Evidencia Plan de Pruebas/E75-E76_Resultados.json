@@ -1,0 +1,15 @@
+[
+  {
+    "case": "CP03",
+    "status": "APROBADO parcial",
+    "detail": "HTML rechaza formato invalido; solicitud no enviada."
+  },
+  {
+    "case": "CP13",
+    "status": "APROBADO parcial",
+    "http": 200,
+    "motor": "groq",
+    "recomendaciones": 1,
+    "total": 78000
+  }
+]

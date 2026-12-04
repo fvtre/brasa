@@ -1,0 +1,89 @@
+[
+  {
+    "route": "/registro",
+    "width": 360,
+    "http": 200,
+    "viewport": 360,
+    "documentWidth": 360,
+    "emptyFormValid": false,
+    "missing": [
+      "text",
+      "email",
+      "password"
+    ],
+    "submitVisible": true,
+    "file": "E72_Registro_360px.png"
+  },
+  {
+    "route": "/registro",
+    "width": 390,
+    "http": 200,
+    "viewport": 390,
+    "documentWidth": 390,
+    "emptyFormValid": false,
+    "missing": [
+      "text",
+      "email",
+      "password"
+    ],
+    "submitVisible": true,
+    "file": "E72_Registro_390px.png"
+  },
+  {
+    "route": "/registro",
+    "width": 768,
+    "http": 200,
+    "viewport": 768,
+    "documentWidth": 768,
+    "emptyFormValid": false,
+    "missing": [
+      "text",
+      "email",
+      "password"
+    ],
+    "submitVisible": true,
+    "file": "E72_Registro_768px.png"
+  },
+  {
+    "route": "/login",
+    "width": 360,
+    "http": 200,
+    "viewport": 360,
+    "documentWidth": 360,
+    "emptyFormValid": false,
+    "missing": [
+      "email",
+      "password"
+    ],
+    "submitVisible": true,
+    "file": "E72_Login_360px.png"
+  },
+  {
+    "route": "/login",
+    "width": 390,
+    "http": 200,
+    "viewport": 390,
+    "documentWidth": 390,
+    "emptyFormValid": false,
+    "missing": [
+      "email",
+      "password"
+    ],
+    "submitVisible": true,
+    "file": "E72_Login_390px.png"
+  },
+  {
+    "route": "/login",
+    "width": 768,
+    "http": 200,
+    "viewport": 768,
+    "documentWidth": 768,
+    "emptyFormValid": false,
+    "missing": [
+      "email",
+      "password"
+    ],
+    "submitVisible": true,
+    "file": "E72_Login_768px.png"
+  }
+]

@@ -1,0 +1,277 @@
+﻿BRASA | Registro de ejecución y evidencias
+Fecha de consolidación: 3 de diciembre de 2026 (Chile).
+Referencia: Plan_de_Pruebas_BRASA.docx, CP-01 a CP-24.
+La revisión estática y las comprobaciones parciales no aprueban casos completos.
+Las capturas originales están en la conversación. Los identificadores siguientes permiten localizar cada una.
+
+E01 | Humo HTTP local | main, ecd3d02
+Sin sesión, se consultaron /, /login, /registro y /proveedores. Todas respondieron HTTP 200.
+CP-05: /cliente/dashboard, /prestador/dashboard y /admin/dashboard devolvieron HTTP 307 hacia /login. Verificado solo para visitantes sin sesión. Permisos entre roles pendientes.
+Evidencia: salida de curl registrada en la conversación.
+
+E02 | CP-02 | Acceso local, fallo inicial
+Al intentar entrar, BRASA volvió a /login y mostró «No se pudo cargar tu perfil».
+Evidencia: primera captura de login con el error.
+E03 | CP-02 | Diagnóstico local de sesión
+En el mismo navegador, /api/auth/me devolvió authenticated=false y «Auth session missing!».
+Evidencia: captura del JSON de diagnóstico.
+E04 | CP-02 | TLS y reinicio
+Node devolvió UNABLE_TO_GET_ISSUER_CERT_LOCALLY al consultar Supabase Auth. Con --use-system-ca, la misma consulta al servicio de salud devolvió HTTP 200.
+El primer intento de reinicio detectó un proceso previo en el puerto 3000 (PID 28952). El error de acceso volvió a observarse, incluso en incógnito. Next.js seguía registrando el error de certificado.
+Evidencia: salida de diagnóstico, capturas de login con la terminal y de login en incógnito.
+E05 | CP-02 | Reejecución local, administrador
+Se reinició el servidor con NODE_USE_SYSTEM_CA=1. Cargó /admin/dashboard con distintivo Admin y el servidor registró GET /admin/dashboard 200.
+Evidencia: captura del dashboard y la terminal.
+E06 | CP-02 | Sesión y perfil de administrador en local
+/api/auth/me devolvió authenticated=true, role=administrador, active=true, ensureError=null y profileError=null.
+Evidencia: última captura del JSON de diagnóstico. Acceso y carga del perfil verificados. MFA pendiente de evidencia.
+Vercel: el usuario también informó que las mismas credenciales funcionaban. Sin captura de ese intento.
+
+E07 | CP-01 | Registro de cliente, primer intento
+Se envió el formulario y se pidió reenvío. La interfaz mostró «Cuenta creada» y «Solicitamos otro correo de confirmación». El usuario informó que no recibió el correo. Después identificó que debía usar un correo aún no registrado. Causa de la falta de entrega no verificada en los logs. Ambiente de esta captura sin confirmar.
+Evidencia: captura del formulario y avisos. Mantener este intento en el historial.
+E08 | CP-01 y CP-04 | Cliente en Vercel
+CP-01: el usuario informó que pudo crear el perfil con un correo sin registro previo. La captura acredita acceso a /cliente/perfil. Recepción y apertura del enlace pendientes de evidencia.
+CP-04: al guardar cambios aparece «Perfil actualizado correctamente». Pendiente comprobar persistencia después de recargar.
+Evidencia: captura de Perfil de cliente en brasa-eventos.vercel.app.
+
+Pendientes: MFA, acceso autenticado de prestador, acceso de cliente en local y flujo de reserva entre los tres roles. Esta recopilación conserva la referencia a cada captura. La edición de datos en las imágenes se hará en una etapa posterior.
+
+
+E09 | CP-02 | Acceso y MFA de PruebaPrestador en localhost
+El ejecutor informó que completó MFA. Las capturas acreditan acceso a /prestador/servicios y /prestador/disponibilidad tras iniciar sesión. El desafío MFA no figura en las capturas. Evidencia: reporte del ejecutor y dos capturas de las pantallas de prestador.
+
+E10 | CP-06 | Consulta de Mis servicios en localhost
+Se abrió /prestador/servicios. La pantalla mostró el formulario Nuevo servicio con categoría, nombre y descripción. Evidencia: primera captura de prestador. Alta y activación de servicio sin ejecutar.
+
+E11 | CP-08 | Disponibilidad sin servicio activo en localhost
+Se abrió /prestador/disponibilidad y se desplegó el selector de fecha. La pantalla mostró «No has definido fechas» y solicitó crear y activar un servicio primero. Evidencia: segunda captura de prestador. Guardado de disponibilidad, restricciones y buffers sin ejecutar.
+
+E12 | CP-02 y CP-04 | PruebaCliente en localhost
+Se accedió a /cliente/perfil y se observó «Perfil actualizado correctamente». Evidencia: primera captura de cliente en localhost. Acceso al perfil y aviso de guardado verificados. Persistencia tras recarga sin comprobar. El ejecutor informó que la segunda sesión reemplazó a la primera al usar dos ventanas. Falta repetir con perfiles de navegador distintos.
+
+E13 | CP-12 | Catálogo de prestadores en localhost
+Se abrió /proveedores con sesión de cliente. El catálogo mostró 16 prestadores, buscador, filtros y opciones de orden. Se abrió el selector de orden. Evidencia: segunda captura de cliente en localhost. Aplicación de filtros, cambio efectivo de orden y comparación sin ejecutar.
+
+E14 | CP-02 | Desafío MFA y acceso al panel de prestador en Vercel
+Primera captura: /seguridad/mfa?required=1 muestra el desafío obligatorio de verificación en dos pasos. Segunda captura: /prestador/dashboard muestra el panel del negocio Prueba Barra Chelas con cero servicios activos y cero solicitudes. La secuencia documenta el desafío y el acceso posterior al panel. Evidencia: primeras dos capturas del último envío. Rechazo de código inválido y restricciones antes de validar MFA sin ejecutar.
+
+E15 | CP-04 | Consulta posterior del perfil de PruebaCliente en localhost
+La tercera captura muestra /cliente/perfil con los datos del perfil previamente guardados, coherentes con E12. No consta una recarga explícita. Evidencia: tercera captura del último envío. Prestador en Vercel y cliente en localhost son orígenes diferentes. El aislamiento de dos sesiones en el mismo origen queda sin comprobar.
+
+E16 | Humo HTTP automatizado y CP-05 parcial | localhost sin sesión
+Versión: ecd3d02. Fecha: 2026-12-03 (Chile). GET sin cookies y sin seguir redirecciones. Los estados corresponden a cada comprobación individual.
+GET / | Esperado: 200 | Real: 200 | curl: 0 | APROBADO
+GET /login | Esperado: 200 | Real: 200 | curl: 0 | APROBADO
+GET /registro | Esperado: 200 | Real: 200 | curl: 0 | APROBADO
+GET /proveedores | Esperado: 200 | Real: 200 | curl: 0 | APROBADO
+GET /cliente/dashboard | Esperado: 307 /login | Real: 307 /login | curl: 0 | APROBADO
+GET /prestador/dashboard | Esperado: 307 /login | Real: 307 /login | curl: 0 | APROBADO
+GET /admin/dashboard | Esperado: 307 /login | Real: 307 /login | curl: 0 | APROBADO
+
+E17 | CP-05 | Acceso de PruebaCliente al panel administrativo en localhost
+Con sesión de cliente, se abrió /admin/dashboard. El ejecutor informó que la app lo redirigió a /cliente/perfil. La captura muestra la URL final y el perfil PruebaCliente. Resultado del escenario: aprobado. El 404 anterior correspondió a /admin/dashboard. (con punto al final) y quedó fuera de la comprobación de permisos. Pendiente repetir con prestador.
+
+E18 | CP-05 | Acceso de PruebaPrestador al panel administrativo en localhost
+Con sesión de prestador se abrió /admin/dashboard. El ejecutor informó la redirección a /prestador/dashboard. La captura muestra la URL final y el panel Prueba Barra Chelas. Escenario aprobado. Vinculado con E16 (sin sesión) y E17 (cliente). La captura también muestra cero servicios activos.
+
+E19 | CP-06 | Rechazo de publicación por categoría en localhost
+PruebaPrestador completó el formulario de servicio y pulsó Publicar servicio. BRASA mostró «Selecciona una categoría asociada a tu perfil.» y el selector quedó en «Selecciona una categoría». El código interrumpe el alta si existen categorías asociadas y la selección no coincide. Evidencia: capturas del formulario y aviso, más traza de consola en la conversación. Publicación válida pendiente. No se ha comprobado qué categorías tiene el perfil.
+
+E20 | CP-04 | Actualización del perfil profesional en localhost
+La captura de /prestador/perfil muestra «Perfil actualizado correctamente» y varias categorías marcadas, entre ellas Bartenders. Evidencia: primera captura del envío. Persistencia tras recarga sin comprobar.
+
+E21 | CP-06 | Reejecución y publicación válida en localhost
+Tras el rechazo registrado en E19, /prestador/servicios muestra el servicio QA BRASA — Barra de prueba en Servicios publicados con estado Activo, categoría fotografía, CLP 50.000 por evento, capacidad de 3 a 10 personas y duración de 3 horas. Escenario de publicación y estado activo aprobado. La categoría visible difiere del rubro sugerido por el nombre. Visibilidad en catálogo, cálculo de precio y disponibilidad pendientes. Evidencia: segunda captura del envío.
+
+E22 | CP-06 | Edición de categoría del servicio en localhost
+En Servicios publicados, QA BRASA — Barra de prueba figura Activo con categoría bartenders, CLP 50.000 por evento, capacidad de 3 a 10 personas y duración de 3 horas. Resultado: cambio de categoría visible en la ficha. Evidencia: primera captura. Complementa E21, que documentó la categoría anterior.
+
+E23 | CP-08 | Alta y visualización de disponibilidad en localhost
+Con bartenders seleccionado, Próximas fechas muestra un bloque Disponible para el jueves 17 de diciembre de 2026, de 18:00 a 23:00. Resultado: el bloque figura en agenda. Evidencia: segunda captura. Quedan pendientes la verificación desde cliente, el rechazo de horarios superpuestos y los buffers.
+
+E24 | CP-12 y CP-14 | Catálogo y ficha de Prueba Barra Chelas en localhost
+El catálogo muestra la tarjeta del prestador bajo Pastelería, con un servicio y precio desde CLP 50.000. Al abrir Ver perfil, la URL lleva categoria=pasteleria y la ficha muestra «Sin servicios disponibles». E22 acredita un servicio activo en bartenders y E23 un bloque en esa categoría. Resultado: discrepancia entre tarjeta y ficha en este recorrido. CP-14 bloqueado desde este enlace antes de seleccionar un servicio. Evidencia: dos capturas del catálogo y ficha. Pendiente verificar ficha con bartenders y desde el filtro de catálogo correspondiente.
+
+E25 | CP-12 y CP-06 | Catálogo filtrado y ficha de servicio en localhost
+Con PruebaCliente se filtró por Bartenders. Aparecieron 3 prestadores, incluido Prueba Barra Chelas. Su ficha con categoria=bartenders mostró QA BRASA — Barra de prueba a CLP 50.000 por evento y el aviso de fechas disponibles. Evidencia: primeras dos capturas. El recorrido alternativo permite continuar. Se conserva la discrepancia del recorrido desde la tarjeta de Pastelería (E24).
+
+E26 | CP-07 y CP-11 | Presupuesto de un servicio por evento en localhost
+En Mi evento, con 5 invitados, un servicio y un presupuesto de CLP 500.000, la aplicación mostró total CLP 50.000, costo por invitado CLP 10.000 y saldo de presupuesto CLP 450.000. Los importes coinciden con lo esperado para este escenario. Evidencia: tercera captura.
+
+E27 | CP-08 y CP-14 | Horarios y resumen previo al envío en localhost
+Para Puente Alto y el 17 de diciembre de 2026, el checkout ofreció 18:00, 18:30, 19:00, 19:30 y 20:00. Los inicios encajan en el bloque de E23 para un servicio de 3 horas. Se seleccionó 18:00. El resumen muestra 5 invitados, un servicio y total CLP 50.000. Evidencia: cuarta captura. Selección y resumen verificados. Confirmación, código de reserva, buffers y validación final de disponibilidad pendientes.
+
+E28 | CP-02 y CP-14 | Interrupción de conectividad y acceso de cliente en localhost
+El ejecutor informó una desconexión de internet y luego que el inicio de sesión quedó en «Entrando…». La captura muestra /login y navegación de cliente. No se confirmó una sesión válida ni el resultado del eventual envío de la reserva. GET /login y el servicio de salud de Supabase Auth respondieron HTTP 200 en comprobaciones independientes posteriores a la desconexión. Pendiente verificar acceso a Mis reservas antes de reenviar la solicitud.
+
+E29 | CP-02 | Fallo al validar sesión y reinicio en localhost
+La captura de /api/auth/me mostró authenticated=false y userError=fetch failed. La validación de sesión falló antes de leer el perfil. Se reinició Next.js con NODE_USE_SYSTEM_CA=1 y se confirmó el estado Ready en el puerto 3000. El acceso autenticado y el estado de la reserva siguen pendientes de revalidación.
+
+E30 | CP-14 | Creación de reserva con PruebaCliente en localhost
+Tras confirmar la solicitud preparada en E27, el panel cliente mostró QA BRASA — Reserva de barra, código BR-A2E310AD, estado «Esperando confirmación» y contador «Esperando respuesta: 09:25». Datos: 17 de diciembre de 2026, 18:00, Puente Alto, 5 invitados y CLP 50.000. La captura muestra una reserva en el panel y el código en la URL. Escenario de creación aprobado. Pendiente decisión del prestador (CP-15).
+
+E31 | CP-15 | Solicitud recibida y aceptación sin resultado verificable en localhost
+El panel de PruebaPrestador mostró BR-A2E310AD pendiente, total CLP 50.000, comisión CLP 5.000 y neto estimado CLP 45.000. Al abrir Aceptar se mostró el diálogo de confirmación. La captura posterior muestra /login con «No se pudo cargar tu perfil». Las capturas acreditan recepción y apertura del diálogo; no permiten saber si se guardó la aceptación. Pendiente consultar el estado de la misma reserva en cliente y prestador antes de repetir la acción. Evidencia: tres capturas del envío.
+
+E32 | CP-15 | Consulta del estado desde cliente bloqueada en localhost
+Al abrir /mis-reservas/BR-A2E310AD, el ejecutor informó redirección a /login. La captura muestra la pantalla de acceso. No se pudo comprobar el estado persistido de la reserva. Pendiente recuperar acceso y consultar el mismo código.
+
+E33 | CP-15 | Consulta administrativa bloqueada en localhost
+Al intentar consultar la reserva desde administración se observó /login con «No se pudo cargar tu perfil». La terminal de la captura muestra GET /api/auth/me HTTP 401 en 21,4 segundos. No se verificó el estado de BR-A2E310AD. Evidencia: captura de login y terminal.
+
+E34 | CP-02 y CP-15 | Inicio de sesión en Vercel bloqueado
+En brasa-eventos.vercel.app/login se intentó iniciar sesión para consultar BR-A2E310AD. La interfaz mostró «Failed to fetch». No se pudo consultar la reserva. Evidencia: captura del formulario en Vercel. Causa de red o servicio sin determinar.
+
+E35 | CP-02 | Reejecución de acceso a Vercel desde celular
+El ejecutor informó que pudo ingresar a Vercel desde el celular tras el fallo observado en el computador (E34). Tipo de red, rol de la sesión y MFA sin confirmar en este intento. Evidencia: reporte del ejecutor. El estado de BR-A2E310AD sigue pendiente de consulta para CP-15.
+
+E36 | CP-15 | Estado final consultado como cliente en Vercel móvil
+El ejecutor ingresó como cliente desde el celular y reportó «Solicitud expirada» al consultar la reserva de prueba BR-A2E310AD. Evidencia: reporte del ejecutor en la conversación; sin captura adjunta. Resultado: expiración observada desde cliente. La aceptación no quedó verificada y el escenario de aceptación requiere una nueva reserva de prueba. Se preservan E30 a E35 como historial de creación, recepción e interrupciones.
+
+E37 | CP-15 | Acceso recuperado con VPN y expiración confirmada en localhost
+El ejecutor recuperó el acceso tras conectarse a una VPN. La captura de BR-A2E310AD muestra «Solicitud expirada» y CLP 50.000. Corrobora E36. Aceptación sin verificar.
+
+E38 | CP-15 | Aceptación visible en el panel de prestador en localhost
+La captura de Solicitudes muestra la nueva reserva BR-AA91A003 como «Confirmada» y «Esperando pago». Fecha: 17 de diciembre de 2026 a las 18:00, 5 personas, total CLP 50.000, comisión CLP 5.000 y neto estimado CLP 45.000. La solicitud anterior BR-A2E310AD sigue expirada. Resultado: aceptación verificada desde prestador. Pendiente verificar el estado del mismo código desde cliente y administrador. Pago sin ejecutar.
+
+E39 | CP-15 | Estado posterior a la aceptación visible para cliente en Vercel
+La captura del dashboard de PruebaCliente muestra BR-AA91A003 en «esperando pago», CLP 50.000, 17 de diciembre de 2026 a las 18:00, Puente Alto y 5 invitados. Coincide con el código y estado de pago de E38 en el panel del prestador en localhost. Escenario de aceptación y reflejo en cliente verificado. La reserva anterior BR-A2E310AD aparece como «Cancelada» en este listado y como expirada en el detalle del servicio de E37. Pendiente consulta administrativa, escenario de rechazo y pruebas de pago.
+
+E40 | CP-15 | Verificación administrativa de la reserva en Vercel
+En /admin/reservas se observa BR-AA91A003 en «Esperando pago», con servicio «Confirmada». Total CLP 50.000, pagado CLP 0, saldo pendiente CLP 50.000, comisión CLP 5.000 y pago final al prestador CLP 45.000 retenido. Coincide con E38 (prestador, localhost) y E39 (cliente, Vercel). Escenario de aceptación y consulta en los tres roles verificado. Observación de interfaz: junto a saldo pendiente CLP 50.000, el campo Fecha límite del saldo muestra «Sin saldo pendiente». Falta determinar si se refiere a que aún no hay fecha límite. Evidencia: captura administrativa en conversación. Rechazo y pago sin ejecutar.
+
+E41 | CP-15 | Rechazo de solicitud desde prestador en localhost
+En Solicitudes se localizó BR-D07BC8EF, evento «Mi evento», servicio QA Rechazo, para el 18 de diciembre de 2026 a las 19:00, 5 personas, CLP 100.000. Se eligió Rechazar y se confirmó en el diálogo. La tercera captura muestra el mismo código con estado «Rechazada» y el contador de solicitudes pendientes bajó de 2 a 1. Escenario de rechazo verificado en prestador. Queda comprobar el estado desde cliente, la notificación y la liberación del horario. La otra solicitud BR-C45493DD seguía esperando confirmación. Evidencia: tres capturas en la conversación.
+
+E42 | CP-15 | Rechazo reflejado en el listado de cliente en Vercel
+PruebaCliente ve la reserva BR-D07BC8EF con estado global «Cancelada», total CLP 100.000, 18 de diciembre de 2026 a las 19:00, Conchalí y 5 invitados. Es el mismo código cuyo servicio figura «Rechazada» en el panel de prestador (E41, localhost). Verificado el cambio de estado visible desde ambos roles. Pendiente consultar el detalle, comprobar el aviso específico y verificar la liberación del horario. Evidencia: captura del dashboard cliente en Vercel.
+
+E43 | CP-15 | Rechazo visible en el detalle de cliente en Vercel
+En /mis-reservas/BR-D07BC8EF, PruebaCliente ve el servicio QA Rechazo de Prueba Barra Chelas con estado «Rechazada». El detalle muestra CLP 100.000, 18 de diciembre de 2026 a las 19:00, Conchalí y 5 invitados. Confirma el estado del servicio observado por prestador en E41 y complementa el estado global «Cancelada» del listado en E42. No se ve un motivo específico en la zona capturada. Aviso de rechazo y liberación del horario sin verificar. Evidencia: captura de detalle en Vercel.
+
+E44 | CP-15 y CP-20 | Avisos en la campana del cliente en Vercel
+Al abrir Notificaciones desde el detalle, se observaron «Solicitud rechazada», «Solicitud expirada» y «Solicitud aceptada», las tres referidas a Prueba Barra Chelas. Los avisos visibles no muestran código de reserva. Escenario de aviso dentro de la aplicación verificado. Correo y push sin verificar. Evidencia: primera captura del envío.
+
+E45 | CP-08 y CP-15 | Ficha de Bartenders tras el rechazo en Vercel
+El perfil de Prueba Barra Chelas muestra QA Rechazo y el aviso general de fechas disponibles. Como la ficha no muestra fecha y hora específicas, sigue pendiente comprobar si se ofrece el 18 de diciembre de 2026 a las 19:00 para Conchalí con 5 invitados. Evidencia: segunda captura del envío.
+
+E46 | CP-08 y CP-15 | Horario disponible tras el rechazo en Vercel
+Tras el rechazo de BR-D07BC8EF (E41–E43), PruebaCliente abrió el checkout con QA Rechazo, 5 invitados y fecha 18 de diciembre de 2026. Se ofrecieron 19:00, 19:30 y 20:00. Al seleccionar 19:00, esa hora apareció en el resumen, con total CLP 100.000. Resultado: el horario original vuelve a estar disponible y es seleccionable en la interfaz. La comuna seguía sin seleccionar. Disponibilidad específica para Conchalí y validación al confirmar sin verificar. Evidencia: dos capturas de checkout en Vercel.
+
+E47 | CP-08 y CP-15 | Horario original disponible tras el rechazo con la misma comuna
+En el checkout de Vercel, PruebaCliente seleccionó Conchalí, 18 de diciembre de 2026 y 19:00 para QA Rechazo, 5 invitados y CLP 100.000. El horario de la solicitud rechazada BR-D07BC8EF está disponible y seleccionado en el resumen. Escenario de liberación visible en checkout aprobado. La validación final de una nueva solicitud no forma parte de esta ejecución. Evidencia: captura del checkout con comuna, fecha, hora y servicio. Complementa E41 a E46.
+
+E48 | CP-24 | Verificación de tipos automatizada
+En ecd3d02, node node_modules/typescript/bin/tsc --noEmit --incremental false --pretty false terminó con código 0. Typecheck verificado. Build, auditoría de dependencias y restauración pendientes.
+
+E49 | CP-06 | Línea base automatizada previa a la desactivación
+GET sin sesión a /proveedores/prueba-barra-chelas-2c76ba?categoria=bartenders en localhost respondió HTTP 200. El HTML contiene QA Rechazo y QA BRASA — Barra de prueba. Falta desactivar QA Rechazo y repetir la consulta para verificar su ausencia y la permanencia del otro servicio.
+
+E50 | CP-06 | Servicio pausado ausente de la ficha pública en localhost
+El ejecutor pausó QA Rechazo desde Mis servicios. Se repitió la consulta de E49 sin sesión: HTTP 200, QA Rechazo ausente y QA BRASA — Barra de prueba visible. La captura automatizada de la ficha confirma que solo el servicio activo se puede agregar. Escenario aprobado. Archivo: E50_CP06_Catalogo_Tras_Pausa.png.
+
+E51 | CP-24 | Auditoría automatizada de dependencias de producción
+npm run security:audit ejecutó npm audit --omit=dev --audit-level=high. Resultado: found 0 vulnerabilities, código de salida 0. Build, métricas y restauración siguen pendientes.
+
+E52 | CP-23 | Captura inicial del catálogo a 390 px
+Se abrió /proveedores en localhost con Chrome sin interfaz y ventana solicitada de 390 x 844. La imagen muestra texto y parte de los filtros cortados a la derecha. Hallazgo preliminar: confirmar el ancho efectivo con emulación móvil o un teléfono antes de atribuirlo a la aplicación. El recorrido móvil de registro, reserva y pago sigue pendiente. Archivo: E52_CP23_Catalogo_390px.png.
+
+E53 | CP-24 | Build de producción y tiempos HTTP locales
+npm run build con Next.js 16.4.5 terminó con código 0. Compilación: 13,0 s. TypeScript: 11,1 s. Generación estática: 46/46. GET /login HTTP 200 en 0,107 s y GET /proveedores HTTP 200 en 0,534 s, sin sesión. Son mediciones puntuales, sin umbral acordado. Restauración pendiente.
+
+E54 | CP-05 y CP-22 | Denegación de acceso administrativo sin sesión
+GET /admin/reservas y GET /admin/auditoria devolvieron HTTP 307 hacia /login. POST /api/admin/export con Origin localhost y sin sesión devolvió HTTP 401 «Debes iniciar sesión.». GET en esa API devolvió HTTP 405, ya que la operación usa POST. Denegación anónima aprobada. ZIP con administrador, revisión de CSV y pruebas de API con roles y niveles MFA pendientes.
+
+E55 | CP-16 y CP-17 | Precondición local de Webpay
+TRANSBANK_ENVIRONMENT no estaba configurada en la lectura de .env.local. lib/transbank.ts usa integración por defecto y solo emplea Environment.Production si el modo indicado es production. Esto verifica la configuración revisada en local, no la de Vercel. No se inició un pago.
+
+E56 | CP-22 | ZIP de exportación administrativa y revisión de archivos CSV
+ZIP=brasa-datos-minimizados-2026-12-04.zip, bytes=1420. No se pudo abrir como ZIP: falta el registro de fin del directorio central. CSV y exclusión de token sin verificar. La prueba de denegación sin sesión está en E54.
+
+E57 | CP-22 | Reejecución de la descarga administrativa
+Se intentó abrir y leer las dos descargas más recientes, sin extraer filas:
+brasa-datos-minimizados-2026-12-04.zip | 1420 bytes | ZIP no legible | InvalidDataException
+brasa-datos-minimizados-2026-12-04.zip | 1420 bytes | ZIP no legible | InvalidDataException
+
+E58 | CP-21 y CP-22 | Pantalla de auditoría no disponible en Vercel
+Al abrir /admin/auditoria para buscar admin.data_export_failed, el navegador mostró «This page couldn’t load» y «A server error occurred». No se pudo consultar el evento que podría explicar las descargas ZIP ilegibles de E56–E57. Evidencia: captura en la conversación. Causa raíz y validación de la bitácora pendientes.
+
+E59 | CP-11 | Resumen de planificación en Vercel
+El checkout de PruebaCliente muestra QA BRASA — Barra de prueba, 6 invitados, Conchalí, 18 de diciembre de 2026 a las 16:00, presupuesto CLP 300.000, total CLP 50.000 y disponible CLP 250.000. Los importes coinciden con lo esperado. Evidencia: captura del checkout en la conversación. La captura por sí sola no acredita recarga, persistencia ni envío de solicitud.
+
+E60 | CP-11 | Persistencia del checkout tras recargar en Vercel
+Comparando E59 con la captura posterior a la recarga, se mantienen el servicio QA BRASA — Barra de prueba, Conchalí, 6 invitados, presupuesto CLP 300.000, total CLP 50.000 y disponible CLP 250.000. Se reinician la fecha 18 de diciembre de 2026, la hora 16:00 y la dirección ingresada. El checkout vuelve a pedir seleccionar una fecha. El escenario de comparación antes/después queda ejecutado. El alcance de persistencia entre navegadores o sesiones no se comprobó. Evidencia: captura posterior a la recarga en la conversación.
+
+E61 | CP-11 | Mi evento en localhost frente a Vercel
+La captura de /mi-evento en localhost muestra cero servicios, 30 invitados, presupuesto inicial CLP 500.000 y total CLP 0. El borrador observado en Vercel en E59–E60 no aparece en esta vista de localhost. La comparación es entre orígenes diferentes. Evidencia: captura de Mi evento en localhost.
+
+E62 | CP-11 | Borrador vacío en una visita posterior a Vercel
+La captura de /mi-evento en Vercel muestra «Tu evento está vacío», cero servicios, 30 invitados y presupuesto inicial CLP 500.000. El borrador de E59–E60 no se ve en esta visita al mismo origen. No consta si se usó el mismo perfil de navegador, modo de navegación y cuenta, ni si el borrador se vació entre ambas comprobaciones. Pendiente reejecución controlada en una misma ventana y sesión.
+
+E63 | CP-11 | Reejecución de la persistencia del checkout en Vercel
+La comparación antes/después muestra que se conservan el servicio, Conchalí, 6 invitados, presupuesto CLP 300.000, total CLP 50.000 y disponible CLP 250.000. Se reinician fecha, hora, dirección y notas para el prestador. El checkout pide seleccionar fecha antes de continuar. Reproduce E60 y agrega evidencia de las notas. Evidencia: dos capturas del checkout en la conversación. La causa de la vista vacía posterior en Mi evento (E62) no queda determinada por esta prueba.
+
+E64 | CP-10 | Selector de cobertura en checkout de Vercel
+Con PruebaCliente y QA BRASA — Barra de prueba, el checkout mostró Conchalí seleccionada y horarios para el 18 de diciembre de 2026. El ejecutor informó que Valparaíso no aparece en el selector. Evidencia: captura del desplegable y reporte del ejecutor. Verificación de interfaz ejecutada. La ausencia de Valparaíso no distingue la restricción geográfica general de la cobertura particular del prestador. Queda pendiente probar una comuna disponible en la plataforma pero excluida por el prestador y verificar la validación al crear o aceptar.
+
+E65 | CP-10 | Bloqueo en la ficha para una comuna fuera de cobertura
+La ficha de Prueba Barra Chelas en Fotografía indica cobertura en una única comuna, Puente Alto. Para Paine muestra «Este prestador no tiene cobertura en Paine» y deshabilita el botón «Sin cobertura» del servicio QA Cobertura (CLP 78.000 por evento). Escenario de bloqueo en interfaz aprobado. Evidencia: captura en la conversación; la URL no se ve. Pendiente control positivo con el mismo servicio en Puente Alto y validación al crear o aceptar.
+
+E66 | CP-10 | Servicio agregado con cobertura ampliada
+La ficha de Prueba Barra Chelas en Fotografía muestra cobertura en Puente Alto y Paine y el servicio QA Cobertura (CLP 78.000 por evento) con estados «Agregado» y «En tu evento». E65 muestra el bloqueo en Paine cuando solo figuraba Puente Alto. La captura actual acredita que el servicio fue agregado al borrador; no muestra la comuna seleccionada para el evento ni confirma una reserva. Evidencia: captura en la conversación. Pendiente corroborar la comuna en checkout y validar cobertura al crear o aceptar.
+
+E67 | CP-10 | Paine seleccionable en checkout tras ampliar cobertura
+En Vercel, PruebaCliente abrió el checkout con QA Cobertura de Prueba Barra Chelas por CLP 78.000. El selector ofrece Paine y Puente Alto, con Paine seleccionada. En E65, Paine estaba bloqueada cuando el prestador solo cubría Puente Alto. Comparación de cobertura en la interfaz aprobada. La captura muestra la fecha sin seleccionar; validación al crear o aceptar una reserva sin ejecutar. Evidencia: captura del checkout en la conversación.
+
+E68 | CP-05 y CP-22 | Suite repetible de comprobaciones HTTP sin sesión en localhost
+Script: Pruebas_BRASA_SinSesion.ps1. Los estados corresponden a las comprobaciones individuales. Las variantes autenticadas no se ejecutaron.
+APROBADO | GET / | esperado: 200  | real: 200  | curl: 0
+APROBADO | GET /login | esperado: 200  | real: 200  | curl: 0
+APROBADO | GET /registro | esperado: 200  | real: 200  | curl: 0
+APROBADO | GET /proveedores | esperado: 200  | real: 200  | curl: 0
+APROBADO | GET /cliente/dashboard | esperado: 307 http://localhost:3000/login | real: 307 http://localhost:3000/login | curl: 0
+APROBADO | GET /prestador/dashboard | esperado: 307 http://localhost:3000/login | real: 307 http://localhost:3000/login | curl: 0
+APROBADO | GET /admin/dashboard | esperado: 307 http://localhost:3000/login | real: 307 http://localhost:3000/login | curl: 0
+APROBADO | GET /admin/reservas | esperado: 307 http://localhost:3000/login | real: 307 http://localhost:3000/login | curl: 0
+APROBADO | GET /admin/auditoria | esperado: 307 http://localhost:3000/login | real: 307 http://localhost:3000/login | curl: 0
+APROBADO | GET /api/auth/me | esperado: 401  | real: 401  | curl: 0
+APROBADO | POST /api/admin/export | esperado: 401  | real: 401  | curl: 0
+Resultado: 11/11 comprobaciones aprobadas.
+Código de salida: 0
+
+E69 | CP-10 | Comprobación pública automatizada con Playwright
+En localhost, Chrome abrió la ficha de Prueba Barra Chelas en Fotografía. La prueba encontró QA Cobertura y confirmó que se listan exactamente las dos comunas esperadas, Paine y Puente Alto. La ejecución terminó con código 0. Captura: 2026-12-04T03-13-39-675Z_CP10_cobertura_publica.png. Los escenarios de checkout requieren una sesión de PruebaCliente y no se ejecutaron en esta corrida.
+
+E70 | CP-23 | Emulación automatizada del catálogo en cuatro anchos
+Chrome y Playwright abrieron /proveedores en localhost: HTTP 200 en 360, 390, 768 y 1440 px. Ancho solicitado, ancho efectivo y ancho total del documento coincidieron en los cuatro tamaños. La captura de 390 px muestra los controles sin el recorte lateral preliminar de E52. Se guardaron cuatro PNG y el reporte JSON en esta carpeta, prefijo 2026-12-04T03-16-23-861Z_CP23. Escenario de catálogo aprobado. Flujos móviles de registro, reserva y pago sin ejecutar.
+
+E71 | CP-12 | Filtro y enlace de Fotografía verificados con Playwright
+En localhost se eligió Fotografía, se buscó Prueba Barra Chelas y se encontró un enlace a esa ficha. El enlace abrió la categoría fotografia y el detalle mostró QA Cobertura. Se guardaron E71_CP12_Catalogo_Filtrado.png y E71_CP12_Ficha_Fotografia.png. La discrepancia previa desde la lista general (E24) y la comparación de presupuestos quedan fuera de esta ejecución.
+
+E72 | CP-01, CP-02 y CP-23 | Formularios públicos en emulación móvil
+En localhost, Chrome y Playwright abrieron Registro y Login a 360, 390 y 768 px: seis respuestas HTTP 200, ancho efectivo igual al solicitado, sin desbordamiento horizontal y botones de envío visibles. La validación HTML marcó inválidos ambos formularios vacíos en los tres tamaños; Registro marcó tres campos requeridos y Login dos. El escenario de presentación y validación HTML pasó. No se enviaron formularios ni se verificó la validación del servidor. Evidencia: seis PNG E72 y E72_Resultados.json en esta carpeta.
+
+E73 | CP-16 y CP-17 | Cálculo automatizado del plan de pagos
+Script Pruebas_BRASA_Plan_Pagos.cjs; ejecuta la función real con una reserva ficticia de CLP 100.000 y reloj fijo. No se contactó Webpay ni se generaron pagos. CP-18 y CP-19 no se ejecutaron.
+APROBADO | CP-16 anticipo | etapa=deposit | CLP=30000
+APROBADO | CP-16 saldo | etapa=balance | CLP=70000
+APROBADO | CP-16 saldo liquidado | etapa=balance | CLP=0
+APROBADO | CP-17 justo antes del limite | etapa=deposit | CLP=30000
+APROBADO | CP-17 exactamente a cinco dias | etapa=full | CLP=100000
+APROBADO | CP-17 dentro de cinco dias | etapa=full | CLP=100000
+
+E74 | CP-16 | Desglose previo al pago en Vercel
+La captura del detalle de BR-CF00D7AD muestra un total de CLP 100.000, anticipo del 30% por CLP 30.000 y saldo de CLP 70.000 con fecha límite 13 de diciembre de 2026. El diálogo muestra la casilla de aceptación sin marcar y el botón de pago deshabilitado. Importes coherentes con E73. Evidencia: captura en la conversación. El modo Webpay de Vercel no está confirmado y esta evidencia no acredita una transacción.
+
+E75 | CP-03 | Formato de correo inválido en recuperación
+Playwright abrió la recuperación en localhost e ingresó un valor inválido. La validación HTML marcó typeMismatch. No se envió correo. Captura E75_CP03_Correo_Invalido.png y reporte E75-E76_Resultados.json. Pendientes enlace, cambio de clave, enlace vencido y reutilizado.
+
+E76 | CP-13 | Planificación con Groq disponible
+Playwright envió una descripción ficticia al planificador en localhost. HTTP 200, motor groq, una recomendación y total CLP 78.000. Se comprobó que el total coincide con la suma de estimaciones de las recomendaciones. Captura E76_CP13_Plan_IA.png y reporte E75-E76_Resultados.json. Fallback controlado sin ejecutar.
+
+E77 | CP-19 | Cálculo de devolución con datos ficticios
+Se ejecutaron seis comprobaciones sobre la función real de cotización. Para CLP 100.000 pagados, dentro de retracto la devolución fue CLP 100.000 y fuera de retracto CLP 70.000, con retención CLP 30.000. Para el régimen anterior, 169, 72, 24 y 23 horas devolvieron respectivamente CLP 100.000, 80.000, 50.000 y 0. Evidencia E77_CP19_Cotizaciones.json. Sin cancelación persistida, transacción externa ni prueba de conciliación.
+
+E78 | CP-14 y CP-15 | Recorrido automatizado entre roles interrumpido tras confirmar
+Las sesiones de PruebaPrestador y PruebaCliente se validaron. El script comprobó el checkout con un servicio QA y guardó 01_checkout.png. Con autorización se pulsó Confirmar solicitud una vez. No se observó la URL esperada con código en 10 segundos. Estado de creación indeterminado. La acción de prestador no se ejecutó. Revisar Mis reservas antes de repetir. Evidencia: carpeta 2026-12-04T03-45-44-940Z_CP14_CP15 con resultado.json público. La captura se conserva localmente.

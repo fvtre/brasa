@@ -1,0 +1,13 @@
+{
+  "fecha": "2026-12-04T03:45:44.940Z",
+  "ambiente": "http://localhost:3000",
+  "escenario": "aceptacion",
+  "estado": "bloqueado",
+  "pasos": [
+    "Checkout preparado con una sola selección de QA."
+  ],
+  "capturas": [
+    "01_checkout.png"
+  ],
+  "error": "page.waitForURL: Timeout 10000ms exceeded."
+}

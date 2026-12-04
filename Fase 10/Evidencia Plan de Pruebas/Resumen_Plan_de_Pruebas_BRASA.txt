@@ -1,0 +1,31 @@
+﻿BRASA | Resumen de ejecución del plan de pruebas
+Corte: 4 de diciembre de 2026 | Referencia: Plan_de_Pruebas_BRASA.docx
+Formato: caso | estado | acción y resultado observado | evidencia clave y pendiente principal
+Las referencias E apuntan a Registro_Evidencias_BRASA.txt. Las capturas originales de chat se identifican allí.
+
+CP-01 | Parcial | Registro cliente con correo nuevo informado. Validación HTML de vacíos verificada. | E08, E72. Faltan duplicados y evidencia formal del registro de prestador.
+CP-02 | Parcial | Acceso por rol y desafío MFA del prestador observados. | E06, E09, E12, E14. Faltan clave inválida, cuenta inactiva y comprobaciones MFA restantes.
+CP-03 | Parcial | Recuperación rechaza formato de correo inválido en el navegador. | E75. Faltan envío, cambio de clave y enlaces vencidos/reutilizados.
+CP-04 | Parcial | Cliente y prestador guardaron cambios de perfil. | E08, E15, E20. Falta verificar la protección de datos ajenos y persistencia pendiente.
+CP-05 | Parcial | Sin sesión, URL y API administrativas denegadas. Cliente y prestador redirigidos al intentar abrir el panel. | E17, E18, E54, E68. Faltan API con sesión y niveles MFA.
+CP-06 | Completo | Activar categorías, crear y editar servicio, y pausar otro. El pausado dejó de verse en la ficha pública. | E20–E22, E49–E50.
+CP-07 | Parcial | Precio por evento de CLP 50.000 y costo por invitado de CLP 10.000 para cinco invitados. | E26. Faltan las otras modalidades y la revalidación del importe.
+CP-08 | Parcial | Se publicó un bloque de agenda; el cliente vio horarios compatibles y el horario rechazado volvió a ofrecerse. | E23, E27, E47. Faltan superposición, capacidad y buffers.
+CP-09 | Sin ejecutar | Comprobar concurrencia sobre la misma franja en entorno de prueba. | Pendiente.
+CP-10 | Parcial | Paine quedó bloqueada antes y seleccionable tras ampliar cobertura; verificación pública automatizada. | E65–E67, E69. Falta validar al crear/aceptar.
+CP-11 | Completo | Preparar y recargar checkout: se mantienen servicio, comuna, invitados y presupuesto; se reinician fecha, hora, dirección y notas. | E59–E63. La vista vacía de una visita posterior queda como observación.
+CP-12 | Parcial | Filtro de Fotografía y búsqueda por nombre abrieron la ficha correcta. Se registró discrepancia desde Pastelería. | E24, E71. Falta comparación con presupuesto.
+CP-13 | Parcial | Plan con Groq devolvió HTTP 200 y una recomendación por CLP 78.000. | E76. Falta fallback controlado.
+CP-14 | Parcial | Se creó BR-A2E310AD y el panel mostró «Esperando confirmación». | E27, E30. Faltan escenarios de validación y fallo de ítems.
+CP-15 | Completo | Aceptada BR-AA91A003, rechazada BR-D07BC8EF y expirada BR-A2E310AD; estados visibles y horario recuperado tras rechazo. | E37–E43, E47.
+CP-16 | Parcial | Cálculo 30/70 verificado y diálogo mostró CLP 30.000 de anticipo y CLP 70.000 de saldo. | E73–E74. Pagos de integración pendientes.
+CP-17 | Parcial | Cálculo automatizado del cambio a pago completo a cinco días. | E73. Faltan flujos de Webpay en integración.
+CP-18 | Sin ejecutar | Verificar expiración de saldo en ambiente controlado. | Pendiente.
+CP-19 | Parcial | Seis cotizaciones de devolución verificadas para cuotas y régimen anterior. | E77. Faltan cancelación, devolución externa y conciliación.
+CP-20 | Parcial | Campana mostró avisos de aceptación, rechazo y expiración. | E44. Faltan chat, correo y push.
+CP-21 | Parcial, consulta bloqueada | Auditoría de Vercel mostró error de servidor. | E58. Liquidación y bitácora sin verificar.
+CP-22 | Fallido | Dos ZIP idénticos e ilegibles. La API rechazó la exportación sin sesión. | E54, E56–E57. CSV y exclusión de token sin verificar.
+CP-23 | Parcial | Catálogo, registro y login sin desbordamiento en los tamaños probados. | E70, E72. Faltan recorrido móvil autenticado, pago y regreso.
+CP-24 | Parcial | Typecheck, auditoría de dependencias y build correctos; mediciones HTTP puntuales. | E48, E51, E53. Falta restauración.
+
+Balance: 22/24 casos con ejecución registrada (3 completos, 18 parciales y 1 fallido); 2 sin ejecutar.

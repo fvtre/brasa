@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-04T03:16:36.728Z",
+  "url": "http://localhost:3000/proveedores",
+  "results": [
+    {
+      "width": 360,
+      "http": 200,
+      "viewport": 360,
+      "pageWidth": 360,
+      "passed": true,
+      "filename": "2026-12-04T03-16-23-861Z_CP23_Catalogo_360px.png"
+    },
+    {
+      "width": 390,
+      "http": 200,
+      "viewport": 390,
+      "pageWidth": 390,
+      "passed": true,
+      "filename": "2026-12-04T03-16-23-861Z_CP23_Catalogo_390px.png"
+    },
+    {
+      "width": 768,
+      "http": 200,
+      "viewport": 768,
+      "pageWidth": 768,
+      "passed": true,
+      "filename": "2026-12-04T03-16-23-861Z_CP23_Catalogo_768px.png"
+    },
+    {
+      "width": 1440,
+      "http": 200,
+      "viewport": 1440,
+      "pageWidth": 1440,
+      "passed": true,
+      "filename": "2026-12-04T03-16-23-861Z_CP23_Catalogo_1440px.png"
+    }
+  ]
+}

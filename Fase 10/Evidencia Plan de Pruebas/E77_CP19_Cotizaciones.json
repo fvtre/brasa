@@ -1,0 +1,32 @@
+[
+  {
+    "label": "Cuotas dentro del retracto",
+    "refund": 100000,
+    "retained": 0,
+    "provider": 0,
+    "fee": 0
+  },
+  {
+    "label": "Cuotas fuera del retracto",
+    "refund": 70000,
+    "retained": 30000,
+    "provider": 27000,
+    "fee": 3000
+  },
+  {
+    "label": "Legacy 169h",
+    "refund": 100000
+  },
+  {
+    "label": "Legacy 72h",
+    "refund": 80000
+  },
+  {
+    "label": "Legacy 24h",
+    "refund": 50000
+  },
+  {
+    "label": "Legacy 23h",
+    "refund": 0
+  }
+]
